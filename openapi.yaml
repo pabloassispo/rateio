@@ -1,0 +1,401 @@
+openapi: 3.0.3
+info:
+  title: Rateio API
+  version: 1.0.0
+  description: |
+    API para gerenciamento de rateios, participantes, intenções de pagamento e webhooks de notificação.
+servers:
+  - url: https://api.example.com
+    description: Servidor de produção
+  - url: https://sandbox.api.example.com
+    description: Servidor de homologação
+paths:
+  /rateios:
+    get:
+      tags:
+        - Rateios
+      summary: Lista todos os rateios
+      operationId: listRateios
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de rateios retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rateio'
+    post:
+      tags:
+        - Rateios
+      summary: Cria um novo rateio
+      operationId: createRateio
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rateio'
+      responses:
+        '201':
+          description: Rateio criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rateio'
+  /rateios/{id}:
+    get:
+      tags:
+        - Rateios
+      summary: Obtém detalhes de um rateio específico
+      operationId: getRateio
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalhes do rateio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rateio'
+        '404':
+          description: Rateio não encontrado
+    patch:
+      tags:
+        - Rateios
+      summary: Atualiza parcialmente um rateio
+      operationId: updateRateio
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rateio'
+      responses:
+        '200':
+          description: Rateio atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rateio'
+        '404':
+          description: Rateio não encontrado
+  /rateios/{id}/participants:
+    get:
+      tags:
+        - Rateios
+      summary: Lista participantes de um rateio
+      operationId: listParticipants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de participantes retornada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Participant'
+        '404':
+          description: Rateio não encontrado
+    post:
+      tags:
+        - Rateios
+      summary: Adiciona um participante a um rateio
+      operationId: addParticipant
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Participant'
+      responses:
+        '201':
+          description: Participante adicionado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participant'
+        '404':
+          description: Rateio não encontrado
+  /rateios/{id}/participants/{pid}/intent:
+    post:
+      tags:
+        - Rateios
+      summary: Cria uma intenção de pagamento para um participante
+      operationId: createPaymentIntent
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentIntent'
+      responses:
+        '201':
+          description: Intenção de pagamento criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntent'
+              examples:
+                pix:
+                  summary: Exemplo de intenção PIX
+                  value:
+                    id: intent_123
+                    status: pending
+                    amount: 5000
+                    currency: BRL
+                    qr_code: "000201010212..."
+                    copy_paste: "00020101021226850014BR.GOV.BCB.PIX..."
+                    expires_at: '2024-01-31T23:59:59Z'
+        '404':
+          description: Rateio ou participante não encontrado
+  /rateios/{id}/cancel:
+    post:
+      tags:
+        - Rateios
+      summary: Cancela um rateio e notifica participantes
+      operationId: cancelRateio
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rateio cancelado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rateio'
+        '404':
+          description: Rateio não encontrado
+  /webhooks/pagarme:
+    post:
+      tags:
+        - Webhooks
+      summary: Recebe notificações do Pagar.me
+      operationId: pagarmeWebhook
+      security:
+        - pagarmeSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookLog'
+      responses:
+        '200':
+          description: Webhook recebido com sucesso
+        '400':
+          description: Assinatura inválida ou payload inválido
+  /admin/metrics:
+    get:
+      tags:
+        - Rateios
+      summary: Retorna métricas administrativas dos rateios
+      operationId: getAdminMetrics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Métricas administrativas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_rateios:
+                    type: integer
+                  total_participants:
+                    type: integer
+                  total_collected:
+                    type: number
+                    format: float
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    pagarmeSignature:
+      type: apiKey
+      in: header
+      name: x-pagarme-signature
+  schemas:
+    Rateio:
+      type: object
+      required:
+        - id
+        - title
+        - total_amount
+        - created_at
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        total_amount:
+          type: number
+          format: float
+        currency:
+          type: string
+          default: BRL
+        receivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Receiver'
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Participant'
+        status:
+          type: string
+          enum:
+            - draft
+            - active
+            - canceled
+            - completed
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Participant:
+      type: object
+      required:
+        - id
+        - name
+        - email
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        share_amount:
+          type: number
+          format: float
+        payment_intent:
+          $ref: '#/components/schemas/PaymentIntent'
+    PaymentIntent:
+      type: object
+      required:
+        - id
+        - status
+        - amount
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - succeeded
+            - canceled
+        amount:
+          type: integer
+          description: Valor em centavos
+        currency:
+          type: string
+          default: BRL
+        qr_code:
+          type: string
+          description: QR code em formato base64 ou texto
+        copy_paste:
+          type: string
+          description: Código PIX para copiar e colar
+        expires_at:
+          type: string
+          format: date-time
+    Receiver:
+      type: object
+      required:
+        - id
+        - name
+        - document
+        - share
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        document:
+          type: string
+        share:
+          type: number
+          format: float
+    WebhookLog:
+      type: object
+      required:
+        - id
+        - event
+        - payload
+        - received_at
+      properties:
+        id:
+          type: string
+        event:
+          type: string
+        payload:
+          type: object
+        received_at:
+          type: string
+          format: date-time
+        processed:
+          type: boolean
+          default: false
