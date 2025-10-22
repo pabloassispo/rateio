@@ -78,7 +78,22 @@ Documentação OpenAPI (resumo):
 npm test
 ```
 
-Inclui testes unitários do cálculo de progresso e integração simulando webhook pago.
+Os testes cobrem o cálculo de progresso, a transição de status `ATIVO -> FECHADO -> DISPARADO_AUTOMATICO` e o fluxo integrado de
+criação de rateio, participante, payment intent e processamento do webhook `payment.paid` simulando a liberação automática de
+pagamentos.
+
+## Coleção Postman
+
+1. Importe o arquivo `postman/familyos-rateio-pix.postman_collection.json` no Postman (`Import > Upload Files`).
+2. Defina as variáveis da coleção:
+   - `baseUrl`: normalmente `http://localhost:3333` em desenvolvimento.
+   - `rateioId`, `participantId`: preenchidos com os IDs retornados pela API após criar o rateio e o participante.
+   - `pagarmePaymentId` e `pagarmeOrderId`: use os valores devolvidos pelo endpoint de criação de payment intent para reutilizar no
+     webhook.
+   - `pagarmeBasicAuth`: defina como o Base64 de `api_key:` para testar o endpoint de refund direto na API do Pagar.me.
+3. Execute os requests na ordem indicada (criar rateio → adicionar participante → criar payment intent → webhook) para simular o
+   fluxo completo. O request de cancelamento atualiza o status do rateio para `CANCELADO` e o de refund envia a chamada para o
+   endpoint de reembolso do Pagar.me (útil em ambientes de sandbox).
 
 ## Lint/Format
 

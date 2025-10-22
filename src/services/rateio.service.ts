@@ -177,8 +177,10 @@ export class RateioService {
 
     const data: Partial<Rateio> = {};
 
-    if (progress_percentage >= 100 && rateio.status !== 'DISPARADO_AUTOMATICO') {
-      data.status = 'DISPARADO_AUTOMATICO';
+    if (progress_percentage >= 100) {
+      if (rateio.status === 'ATIVO') {
+        data.status = 'FECHADO';
+      }
     }
 
     if (Object.keys(data).length > 0) {

@@ -10,11 +10,18 @@ export function startProgressChecker(): void {
     await Promise.all(
       activeRateios.map(async (rateio) => {
         const { progress_percentage } = calculateProgress(rateio.participants, rateio.total_amount_cents);
-        if (progress_percentage >= 100 && rateio.status !== 'DISPARADO_AUTOMATICO') {
-          await prisma.rateio.update({
-            where: { id: rateio.id },
-            data: { status: 'DISPARADO_AUTOMATICO' }
-          });
+        if (progress_percentage >= 100) {
+          if (rateio.status === 'ATIVO') {
+            await prisma.rateio.update({
+              where: { id: rateio.id },
+              data: { status: 'FECHADO' }
+            });
+          } else if (rateio.status === 'FECHADO') {
+            await prisma.rateio.update({
+              where: { id: rateio.id },
+              data: { status: 'DISPARADO_AUTOMATICO' }
+            });
+          }
         }
       })
     );
