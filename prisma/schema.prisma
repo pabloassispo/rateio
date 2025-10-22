@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PrivacyMode {
+  TOTAL
+  PARCIAL
+  ABERTO
+}
+
+enum RateioStatus {
+  ATIVO
+  FECHADO
+  DISPARADO_AUTOMATICO
+  CANCELADO
+  INATIVO
+}
+
+enum ContributionStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+model Rateio {
+  id                 String        @id @default(cuid())
+  title              String
+  total_amount_cents Int
+  deadline           DateTime
+  privacy_mode       PrivacyMode   @default(TOTAL)
+  status             RateioStatus  @default(ATIVO)
+  created_at         DateTime      @default(now())
+  updated_at         DateTime      @updatedAt
+  participants       Participant[]
+  receivers          Receiver[]
+}
+
+model Participant {
+  id                     String              @id @default(cuid())
+  rateio_id              String
+  rateio                 Rateio              @relation(fields: [rateio_id], references: [id], onDelete: Cascade)
+  display_name           String
+  pix_key                String
+  wants_refund           Boolean             @default(false)
+  contributed_cents      Int                 @default(0)
+  contribution_status    ContributionStatus  @default(PENDING)
+  participant_identifier String
+  intents                PaymentIntent[]
+  created_at             DateTime            @default(now())
+  updated_at             DateTime            @updatedAt
+
+  @@index([rateio_id])
+}
+
+model Receiver {
+  id                       String   @id @default(cuid())
+  rateio_id                String
+  rateio                   Rateio   @relation(fields: [rateio_id], references: [id], onDelete: Cascade)
+  name                     String
+  pix_key                  String
+  percentage_or_amount_cents Int
+  created_at               DateTime @default(now())
+  updated_at               DateTime @updatedAt
+
+  @@index([rateio_id])
+}
+
+model PaymentIntent {
+  id                String   @id @default(cuid())
+  participant_id    String
+  participant       Participant @relation(fields: [participant_id], references: [id], onDelete: Cascade)
+  pagarme_order_id  String
+  pagarme_payment_id String
+  qr_code           String
+  copy_paste        String
+  status            String
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  @@index([participant_id])
+}
+
+model WebhookLog {
+  id           String   @id @default(cuid())
+  raw_payload  Json
+  event_type   String
+  received_at  DateTime @default(now())
+  processed_at DateTime?
+  success      Boolean  @default(false)
+}
