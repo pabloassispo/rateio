@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "FamilyOS Rateio Pix",
+    "description": "Coleção com o fluxo principal do rateio Pix (criação, intents e webhooks).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Criar rateio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Viagem em família\",\n  \"total_amount_cents\": 5000,\n  \"deadline\": \"2024-12-31T23:59:59.000Z\",\n  \"privacy_mode\": \"TOTAL\",\n  \"receivers\": [\n    {\n      \"name\": \"Ana\",\n      \"pix_key\": \"ana@example.com\",\n      \"percentage_or_amount_cents\": 5000\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/rateios"
+      }
+    },
+    {
+      "name": "Adicionar participante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"display_name\": \"Carlos\",\n  \"pix_key\": \"carlos@example.com\",\n  \"wants_refund\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/rateios/{{rateioId}}/participants"
+      }
+    },
+    {
+      "name": "Criar payment intent (mock)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount_cents\": 5000\n}"
+        },
+        "url": "{{baseUrl}}/api/rateios/{{rateioId}}/participants/{{participantId}}/intent"
+      }
+    },
+    {
+      "name": "Webhook payment.paid (Pagar.me)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_type\": \"payment.paid\",\n  \"data\": {\n    \"id\": \"{{pagarmePaymentId}}\",\n    \"order\": { \"id\": \"{{pagarmeOrderId}}\" },\n    \"paid_amount\": 5000,\n    \"qr_code\": \"QR_CODE_BASE64\",\n    \"status\": \"paid\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/webhooks/pagarme"
+      }
+    },
+    {
+      "name": "Cancelar rateio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rateios/{{rateioId}}/cancel"
+      }
+    },
+    {
+      "name": "Refund payment (Pagar.me)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Basic {{pagarmeBasicAuth}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{pagarmeBaseUrl}}/payments/{{pagarmePaymentId}}/refunds"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3333"
+    },
+    {
+      "key": "rateioId",
+      "value": "preencher_com_o_id_do_rateio"
+    },
+    {
+      "key": "participantId",
+      "value": "preencher_com_o_id_do_participante"
+    },
+    {
+      "key": "pagarmePaymentId",
+      "value": "pay_mock_id"
+    },
+    {
+      "key": "pagarmeOrderId",
+      "value": "order_mock_id"
+    },
+    {
+      "key": "pagarmeBaseUrl",
+      "value": "https://api.pagar.me/core/v5"
+    },
+    {
+      "key": "pagarmeBasicAuth",
+      "value": "Base64(api_key:)"
+    }
+  ]
+}

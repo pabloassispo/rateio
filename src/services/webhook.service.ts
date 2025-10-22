@@ -83,8 +83,16 @@ export class WebhookProcessorService {
           rateio.total_amount_cents
         );
 
-        if (progress_percentage >= 100 && rateio.status === 'DISPARADO_AUTOMATICO') {
-          await PagarmeService.recordAutomaticPayout(rateio.id);
+        if (progress_percentage >= 100) {
+          if (rateio.status === 'FECHADO') {
+            await prisma.rateio.update({
+              where: { id: rateio.id },
+              data: { status: 'DISPARADO_AUTOMATICO' }
+            });
+            await PagarmeService.recordAutomaticPayout(rateio.id);
+          } else if (rateio.status === 'DISPARADO_AUTOMATICO') {
+            await PagarmeService.recordAutomaticPayout(rateio.id);
+          }
         }
       }
     }
