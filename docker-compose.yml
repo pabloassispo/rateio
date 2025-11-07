@@ -1,31 +1,19 @@
-version: '3.9'
+version: "3.8"
 services:
-  postgres:
-    image: postgres:15-alpine
-    restart: always
+  db:
+    image: postgres:15
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: familyos-rateio-pix
+      POSTGRES_DB: familyos
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-  api:
-    build: .
-    command: npm run dev
-    ports:
-      - '3333:3333'
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/familyos-rateio-pix?schema=public
-      PAGARME_API_KEY: changeme
-      PAGARME_BASE_URL: https://api.pagar.me/core/v5
-      WEBHOOK_SECRET: dev_secret
-      APP_BASE_URL: http://localhost:3333
-    depends_on:
-      - postgres
-    volumes:
-      - .:/app
-      - /app/node_modules
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 volumes:
-  postgres_data:
+  pgdata: {}

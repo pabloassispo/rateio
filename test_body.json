@@ -1,0 +1,12 @@
+﻿{
+    "total_amount_cents":  20000,
+    "title":  "Teste Rateio",
+    "receivers":  [
+                      {
+                          "pix_key":  "teste@teste.com",
+                          "percentage_or_amount_cents":  20000,
+                          "name":  "Teste"
+                      }
+                  ],
+    "privacy_mode":  "TOTAL"
+}

@@ -1,32 +1,32 @@
-import express from 'express';
+import express, { Request, Response } from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
-import pinoHttp from 'pino-http';
-
-import routes from './routes/index.js';
+import routes from './routes';
 
 const app = express();
 
-app.use(
-  express.json({
-    verify: (req: any, _res, buf) => {
-      req.rawBody = buf;
-    }
-  })
-);
+// === Configurações básicas ===
 app.use(cors());
-app.use(helmet());
-app.use(pinoHttp());
+app.use(express.json());
 
+// === WEBHOOK PAGAR.ME ===
+// Este endpoint recebe notificações automáticas do Pagar.me (ex: pagamento PIX aprovado)
+app.post('/webhooks/pagarme', (req: Request, res: Response) => {
+  console.log('🔔 [WEBHOOK PAGAR.ME] Recebido evento:');
+  console.log({
+    event: req.body?.event || req.body?.type || 'unknown',
+    id: req.body?.id,
+    status: req.body?.data?.status,
+    fullBody: req.body,
+  });
+
+  // Aqui você pode tratar os eventos PIX, ex:
+  // if (req.body?.data?.status === 'paid') { atualizar banco de dados etc. }
+
+  return res.status(200).json({ ok: true });
+});
+
+// === Rotas principais ===
 app.use('/api', routes);
 
-app.use((req, res) => {
-  res.status(404).json({ message: 'Not Found' });
-});
-
-app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  const status = err.status || 500;
-  res.status(status).json({ message: err.message || 'Internal Server Error' });
-});
-
+// === Exportação para o servidor ===
 export default app;

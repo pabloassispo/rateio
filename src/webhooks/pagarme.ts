@@ -1,4 +1,3 @@
-codex/add-pagar.me-webhook-integration
 import crypto from 'crypto';
 import express, { Request, Response } from 'express';
 

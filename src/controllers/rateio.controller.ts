@@ -3,7 +3,7 @@ import createError from 'http-errors';
 
 import { env } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
-import { PagarmeService } from '../services/pagarme.service.js';
+import { pagarmeService } from '../services/pagarme.service.js';
 import { RateioService } from '../services/rateio.service.js';
 import { isValidPixKey } from '../utils/pix.js';
 
